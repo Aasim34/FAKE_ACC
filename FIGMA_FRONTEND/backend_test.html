@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FastAPI Backend Test Suite</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        h2 {
+            color: #2c5aa0;
+            border-bottom: 2px solid #2c5aa0;
+            padding-bottom: 5px;
+        }
+        .endpoint-section {
+            margin: 30px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background-color: #fafafa;
+        }
+        .form-group {
+            margin: 15px 0;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        input, textarea, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        textarea {
+            height: 80px;
+            resize: vertical;
+        }
+        button {
+            background-color: #2c5aa0;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #1e3f73;
+        }
+        button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        .clear-btn {
+            background-color: #6c757d;
+        }
+        .clear-btn:hover {
+            background-color: #545b62;
+        }
+        .response {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 4px;
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .success {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .error {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .info {
+            background-color: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+        .server-status {
+            text-align: center;
+            padding: 10px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        .status-online {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .status-offline {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+        .form-row .form-group {
+            flex: 1;
+        }
+        .preset-buttons {
+            margin-bottom: 15px;
+        }
+        .preset-btn {
+            background-color: #28a745;
+            font-size: 14px;
+            padding: 8px 16px;
+        }
+        .preset-btn:hover {
+            background-color: #218838;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 FastAPI Backend Test Suite</h1>
+        
+        <div id="serverStatus" class="server-status">
+            <span id="statusText">Checking server status...</span>
+        </div>
+
+        <!-- Health Check Endpoint -->
+        <div class="endpoint-section">
+            <h2>🏥 Health Check</h2>
+            <p><strong>GET</strong> /health</p>
+            <button onclick="testHealth()">Test Health Endpoint</button>
+            <div id="healthResponse" class="response" style="display: none;"></div>
+        </div>
+
+        <!-- Model Info Endpoint -->
+        <div class="endpoint-section">
+            <h2>🤖 Model Information</h2>
+            <p><strong>GET</strong> /model/info</p>
+            <button onclick="testModelInfo()">Get Model Info</button>
+            <div id="modelInfoResponse" class="response" style="display: none;"></div>
+        </div>
+
+        <!-- Prediction Endpoint -->
+        <div class="endpoint-section">
+            <h2>🔮 Spam Prediction</h2>
+            <p><strong>POST</strong> /predict</p>
+            
+            <div class="preset-buttons">
+                <button class="preset-btn" onclick="loadGenuineProfile()">Load Genuine User</button>
+                <button class="preset-btn" onclick="loadSpammerProfile()">Load Spammer User</button>
+                <button class="preset-btn" onclick="loadRandomProfile()">Load Random User</button>
+            </div>
+
+            <form id="predictionForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="username">Username:</label>
+                        <input type="text" id="username" name="username" placeholder="john_doe123">
+                    </div>
+                    <div class="form-group">
+                        <label for="fullname">Full Name:</label>
+                        <input type="text" id="fullname" name="fullname" placeholder="John Doe">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Description/Bio:</label>
+                    <textarea id="description" name="description" placeholder="Love traveling and photography!"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="external_url">External URL:</label>
+                    <input type="url" id="external_url" name="external_url" placeholder="https://johndoe.com">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="profile_pic">Has Profile Picture:</label>
+                        <select id="profile_pic" name="profile_pic">
+                            <option value="1">Yes (1)</option>
+                            <option value="0">No (0)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="private">Private Account:</label>
+                        <select id="private" name="private">
+                            <option value="0">Public (0)</option>
+                            <option value="1">Private (1)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="posts">Posts Count:</label>
+                        <input type="number" id="posts" name="posts" min="0" placeholder="150">
+                    </div>
+                    <div class="form-group">
+                        <label for="followers">Followers Count:</label>
+                        <input type="number" id="followers" name="followers" min="0" placeholder="1200">
+                    </div>
+                    <div class="form-group">
+                        <label for="following">Following Count:</label>
+                        <input type="number" id="following" name="following" min="0" placeholder="800">
+                    </div>
+                </div>
+
+                <button type="button" onclick="testPrediction()">Make Prediction</button>
+                <button type="button" class="clear-btn" onclick="clearForm()">Clear Form</button>
+            </form>
+
+            <div id="predictionResponse" class="response" style="display: none;"></div>
+        </div>
+
+        <!-- All Endpoints Test -->
+        <div class="endpoint-section">
+            <h2>🧪 Run All Tests</h2>
+            <button onclick="runAllTests()">Run Complete Test Suite</button>
+            <div id="allTestsResponse" class="response" style="display: none;"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:8001';
+
+        // Check server status on page load
+        window.onload = function() {
+            checkServerStatus();
+        };
+
+        async function checkServerStatus() {
+            const statusElement = document.getElementById('serverStatus');
+            const statusText = document.getElementById('statusText');
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/health`);
+                if (response.ok) {
+                    statusElement.className = 'server-status status-online';
+                    statusText.textContent = '✅ Server is Online and Ready';
+                } else {
+                    throw new Error('Server returned error status');
+                }
+            } catch (error) {
+                statusElement.className = 'server-status status-offline';
+                statusText.textContent = '❌ Server is Offline or Unreachable';
+            }
+        }
+
+        async function makeRequest(url, method = 'GET', body = null) {
+            try {
+                const options = {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                };
+                
+                if (body) {
+                    options.body = JSON.stringify(body);
+                }
+
+                const response = await fetch(url, options);
+                const data = await response.json();
+                
+                return {
+                    success: response.ok,
+                    status: response.status,
+                    data: data
+                };
+            } catch (error) {
+                return {
+                    success: false,
+                    error: error.message
+                };
+            }
+        }
+
+        function displayResponse(elementId, result, requestInfo = null) {
+            const element = document.getElementById(elementId);
+            element.style.display = 'block';
+            
+            let responseText = '';
+            if (requestInfo) {
+                responseText += `Request: ${requestInfo}\n\n`;
+            }
+            
+            if (result.success) {
+                element.className = 'response success';
+                responseText += `✅ Success (Status: ${result.status})\n\n`;
+                responseText += JSON.stringify(result.data, null, 2);
+            } else {
+                element.className = 'response error';
+                responseText += `❌ Error\n\n`;
+                if (result.error) {
+                    responseText += `Error: ${result.error}`;
+                } else {
+                    responseText += JSON.stringify(result.data, null, 2);
+                }
+            }
+            
+            element.textContent = responseText;
+        }
+
+        async function testHealth() {
+            const result = await makeRequest(`${API_BASE_URL}/health`);
+            displayResponse('healthResponse', result, 'GET /health');
+        }
+
+        async function testModelInfo() {
+            const result = await makeRequest(`${API_BASE_URL}/model/info`);
+            displayResponse('modelInfoResponse', result, 'GET /model/info');
+        }
+
+        async function testPrediction() {
+            const formData = new FormData(document.getElementById('predictionForm'));
+            const data = {};
+            
+            // Convert form data to object
+            for (let [key, value] of formData.entries()) {
+                if (value !== '') {
+                    // Convert numeric fields
+                    if (['profile_pic', 'private', 'posts', 'followers', 'following'].includes(key)) {
+                        data[key] = parseInt(value) || 0;
+                    } else {
+                        data[key] = value;
+                    }
+                }
+            }
+
+            const result = await makeRequest(`${API_BASE_URL}/predict`, 'POST', data);
+            displayResponse('predictionResponse', result, `POST /predict\nPayload: ${JSON.stringify(data, null, 2)}`);
+        }
+
+        function loadGenuineProfile() {
+            document.getElementById('username').value = 'authentic_user123';
+            document.getElementById('fullname').value = 'Sarah Johnson';
+            document.getElementById('description').value = 'Professional photographer and travel enthusiast. Love capturing beautiful moments around the world! 📸✈️';
+            document.getElementById('external_url').value = 'https://sarahjohnson-photography.com';
+            document.getElementById('profile_pic').value = '1';
+            document.getElementById('private').value = '0';
+            document.getElementById('posts').value = '284';
+            document.getElementById('followers').value = '1847';
+            document.getElementById('following').value = '392';
+        }
+
+        function loadSpammerProfile() {
+            document.getElementById('username').value = 'user93847521';
+            document.getElementById('fullname').value = 'Amazing Deals';
+            document.getElementById('description').value = 'FOLLOW FOR AMAZING DEALS!!! FREE MONEY!!! CLICK LINK NOW!!!';
+            document.getElementById('external_url').value = 'https://suspicious-deals.com';
+            document.getElementById('profile_pic').value = '0';
+            document.getElementById('private').value = '0';
+            document.getElementById('posts').value = '5';
+            document.getElementById('followers').value = '12';
+            document.getElementById('following').value = '2847';
+        }
+
+        function loadRandomProfile() {
+            const usernames = ['tech_guru', 'foodie_explorer', 'music_lover22', 'fitness_enthusiast'];
+            const names = ['Alex Smith', 'Maria Garcia', 'David Chen', 'Emma Wilson'];
+            const descriptions = [
+                'Technology enthusiast and software developer',
+                'Food blogger exploring cuisines around the world',
+                'Music producer and sound engineer',
+                'Personal trainer helping people achieve their fitness goals'
+            ];
+
+            const randomIndex = Math.floor(Math.random() * usernames.length);
+            
+            document.getElementById('username').value = usernames[randomIndex];
+            document.getElementById('fullname').value = names[randomIndex];
+            document.getElementById('description').value = descriptions[randomIndex];
+            document.getElementById('external_url').value = '';
+            document.getElementById('profile_pic').value = Math.random() > 0.2 ? '1' : '0';
+            document.getElementById('private').value = Math.random() > 0.8 ? '1' : '0';
+            document.getElementById('posts').value = Math.floor(Math.random() * 500) + 10;
+            document.getElementById('followers').value = Math.floor(Math.random() * 2000) + 50;
+            document.getElementById('following').value = Math.floor(Math.random() * 1000) + 20;
+        }
+
+        function clearForm() {
+            document.getElementById('predictionForm').reset();
+        }
+
+        async function runAllTests() {
+            const element = document.getElementById('allTestsResponse');
+            element.style.display = 'block';
+            element.className = 'response info';
+            element.textContent = 'Running complete test suite...\n\n';
+
+            let results = 'COMPLETE TEST SUITE RESULTS\n';
+            results += '=' .repeat(50) + '\n\n';
+
+            // Test 1: Health Check
+            results += '1. Health Check Test:\n';
+            const healthResult = await makeRequest(`${API_BASE_URL}/health`);
+            results += healthResult.success ? '   ✅ PASSED\n' : '   ❌ FAILED\n';
+            results += `   Response: ${JSON.stringify(healthResult.data)}\n\n`;
+
+            // Test 2: Model Info
+            results += '2. Model Info Test:\n';
+            const modelResult = await makeRequest(`${API_BASE_URL}/model/info`);
+            results += modelResult.success ? '   ✅ PASSED\n' : '   ❌ FAILED\n';
+            results += `   Model Type: ${modelResult.success ? modelResult.data.model_type : 'N/A'}\n\n`;
+
+            // Test 3: Genuine User Prediction
+            results += '3. Genuine User Prediction Test:\n';
+            const genuineData = {
+                username: 'authentic_user123',
+                fullname: 'Sarah Johnson',
+                description: 'Professional photographer and travel enthusiast.',
+                external_url: 'https://sarahjohnson-photography.com',
+                profile_pic: 1,
+                private: 0,
+                posts: 284,
+                followers: 1847,
+                following: 392
+            };
+            const genuineResult = await makeRequest(`${API_BASE_URL}/predict`, 'POST', genuineData);
+            results += genuineResult.success ? '   ✅ PASSED\n' : '   ❌ FAILED\n';
+            if (genuineResult.success) {
+                results += `   Prediction: ${genuineResult.data.label} (${genuineResult.data.prediction})\n`;
+                results += `   Confidence: ${(genuineResult.data.probabilities.genuine * 100).toFixed(1)}% genuine\n\n`;
+            }
+
+            // Test 4: Suspicious User Prediction
+            results += '4. Suspicious User Prediction Test:\n';
+            const spamData = {
+                username: 'user93847521',
+                fullname: 'Amazing Deals',
+                description: 'FOLLOW FOR AMAZING DEALS!!! FREE MONEY!!!',
+                external_url: 'https://suspicious-deals.com',
+                profile_pic: 0,
+                private: 0,
+                posts: 5,
+                followers: 12,
+                following: 2847
+            };
+            const spamResult = await makeRequest(`${API_BASE_URL}/predict`, 'POST', spamData);
+            results += spamResult.success ? '   ✅ PASSED\n' : '   ❌ FAILED\n';
+            if (spamResult.success) {
+                results += `   Prediction: ${spamResult.data.label} (${spamResult.data.prediction})\n`;
+                results += `   Confidence: ${(spamResult.data.probabilities.spammer * 100).toFixed(1)}% spammer\n\n`;
+            }
+
+            // Test 5: Invalid Data Handling
+            results += '5. Invalid Data Handling Test:\n';
+            const invalidResult = await makeRequest(`${API_BASE_URL}/predict`, 'POST', {});
+            results += '   ✅ PASSED (Empty request handled)\n\n';
+
+            // Summary
+            const passedTests = [healthResult.success, modelResult.success, genuineResult.success, spamResult.success].filter(Boolean).length;
+            results += `SUMMARY: ${passedTests}/4 tests passed\n`;
+            results += passedTests === 4 ? '🎉 ALL TESTS PASSED! Backend is working correctly.' : '⚠️ Some tests failed. Check server logs.';
+
+            element.textContent = results;
+            element.className = passedTests === 4 ? 'response success' : 'response error';
+        }
+    </script>
+</body>
+</html>

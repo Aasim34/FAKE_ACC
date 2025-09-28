@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}Classification History - Spam Detector{% endblock %}
+
+{% block header %}Your Classification History{% endblock %}
+
+{% block content %}
+{% if classifications %}
+<div style="overflow-x: auto;">
+    <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
+        <thead>
+            <tr style="background-color: #f8f9fa;">
+                <th style="padding: 10px; border: 1px solid #ddd;">Date</th>
+                <th style="padding: 10px; border: 1px solid #ddd;">Username</th>
+                <th style="padding: 10px; border: 1px solid #ddd;">Full Name</th>
+                <th style="padding: 10px; border: 1px solid #ddd;">Posts</th>
+                <th style="padding: 10px; border: 1px solid #ddd;">Followers</th>
+                <th style="padding: 10px; border: 1px solid #ddd;">Following</th>
+                <th style="padding: 10px; border: 1px solid #ddd;">Prediction</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for classification in classifications %}
+            <tr>
+                <td style="padding: 10px; border: 1px solid #ddd;">{{ classification.created_at|date:"M d, Y H:i" }}</td>
+                <td style="padding: 10px; border: 1px solid #ddd;">{{ classification.username }}</td>
+                <td style="padding: 10px; border: 1px solid #ddd;">{{ classification.full_name }}</td>
+                <td style="padding: 10px; border: 1px solid #ddd;">{{ classification.number_of_posts }}</td>
+                <td style="padding: 10px; border: 1px solid #ddd;">{{ classification.number_of_followers }}</td>
+                <td style="padding: 10px; border: 1px solid #ddd;">{{ classification.number_of_follows }}</td>
+                <td style="padding: 10px; border: 1px solid #ddd;">
+                    <span style="color: {% if classification.prediction == 'Spammer' %}#dc3545{% else %}#28a745{% endif %}; font-weight: bold;">
+                        {{ classification.prediction }}
+                    </span>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div style="text-align: center; margin-top: 30px;">
+    <p>Total Classifications: {{ classifications|length }}</p>
+</div>
+{% else %}
+<div style="text-align: center; margin-top: 50px;">
+    <h3>No Classifications Yet</h3>
+    <p>You haven't analyzed any profiles yet.</p>
+    <a href="{% url 'input_form' %}" style="background-color: #28a745; color: white; padding: 15px 30px; text-decoration: none; border-radius: 5px; font-size: 16px;">
+        Start Your First Analysis
+    </a>
+</div>
+{% endif %}
+
+<div style="text-align: center; margin-top: 30px;">
+    <a href="{% url 'home' %}">← Back to Home</a>
+</div>
+{% endblock %}

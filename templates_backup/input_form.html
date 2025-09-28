@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}Spam Detection - Spam Detector{% endblock %}
+
+{% block header %}Social Media Profile Analysis{% endblock %}
+
+{% block content %}
+<form method="post" action="{% url 'result' %}">
+    {% csrf_token %}
+    
+    <h3>Profile Information</h3>
+    
+    <div class="form-group">
+        <label for="profile_picture">Has Profile Picture:</label>
+        <select id="profile_picture" name="profile_picture" class="select" required>
+            <option value="1">Yes</option>
+            <option value="0">No</option>
+        </select>
+    </div>
+    
+    <div class="form-group">
+        <label for="username">Username:</label>
+        <input type="text" id="username" name="username" class="input" required placeholder="Enter username">
+        <div class="help-text">Avoid numbers-heavy usernames for authenticity.</div>
+    </div>
+    
+    <div class="form-group">
+        <label for="full_name">Full Name:</label>
+        <input type="text" id="full_name" name="full_name" class="input" required placeholder="Enter full name">
+    </div>
+    
+    <div class="form-group">
+        <label for="description">Profile Description:</label>
+        <textarea id="description" name="description" class="textarea" rows="3" placeholder="Enter profile description (bio)"></textarea>
+        <div class="help-text">A meaningful bio increases authenticity.</div>
+    </div>
+    
+    <div class="form-group">
+        <label for="has_external_url">Has External URL in Bio:</label>
+        <select id="has_external_url" name="has_external_url" class="select" required>
+            <option value="0">No</option>
+            <option value="1">Yes</option>
+        </select>
+    </div>
+    
+    <div class="form-group">
+        <label for="private_account">Private Account:</label>
+        <select id="private_account" name="private_account" class="select" required>
+            <option value="0">No (Public)</option>
+            <option value="1">Yes (Private)</option>
+        </select>
+    </div>
+    
+    <h3>Account Statistics</h3>
+    
+    <div class="form-group">
+        <label for="number_of_posts">Number of Posts:</label>
+        <input type="number" id="number_of_posts" name="number_of_posts" class="number" min="0" required placeholder="0">
+    </div>
+    
+    <div class="form-group">
+        <label for="number_of_followers">Number of Followers:</label>
+        <input type="number" id="number_of_followers" name="number_of_followers" class="number" min="0" required placeholder="0">
+    </div>
+    
+    <div class="form-group">
+        <label for="number_of_follows">Number of Following:</label>
+        <input type="number" id="number_of_follows" name="number_of_follows" class="number" min="0" required placeholder="0">
+    </div>
+    
+    <button type="submit" class="btn btn--primary" style="width: 100%;">Analyze Profile</button>
+</form>
+
+<div style="text-align: center; margin-top: 20px;">
+    <a href="{% url 'home' %}">← Back to Home</a>
+</div>
+{% endblock %}

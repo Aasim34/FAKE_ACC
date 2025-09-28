@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block title %}Analysis Result - Spam Detector{% endblock %}
+
+{% block header %}Profile Analysis Result{% endblock %}
+
+{% block content %}
+<div class="result {% if prediction == 'Spammer' %}result--spammer{% else %}result--genuine{% endif %}">
+    <h2>Prediction: {{ prediction }}</h2>
+    {% if prediction == 'Spammer' %}
+        <p>⚠️ This profile shows characteristics commonly associated with spam accounts.</p>
+    {% else %}
+        <p>✅ This profile appears to be genuine based on our analysis.</p>
+    {% endif %}
+</div>
+
+<h3>Profile Details Analyzed</h3>
+<div class="card layout-card" style="margin: 16px 0;">
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div><strong>Username:</strong> {{ classification.username }}</div>
+        <div><strong>Full Name:</strong> {{ classification.full_name }}</div>
+        <div><strong>Has Profile Picture:</strong> {% if classification.profile_picture %}Yes{% else %}No{% endif %}</div>
+        <div><strong>Private Account:</strong> {% if classification.private_account %}Yes{% else %}No{% endif %}</div>
+        <div><strong>Posts:</strong> {{ classification.number_of_posts }}</div>
+        <div><strong>Followers:</strong> {{ classification.number_of_followers }}</div>
+        <div><strong>Following:</strong> {{ classification.number_of_follows }}</div>
+        <div><strong>Has External URL:</strong> {% if classification.has_external_url %}Yes{% else %}No{% endif %}</div>
+    </div>
+    {% if classification.description %}
+    <div style="margin-top: 12px;">
+        <strong>Description:</strong><br>
+        <em>{{ classification.description }}</em>
+    </div>
+    {% endif %}
+</div>
+
+<div style="text-align: center; margin-top: 24px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+    <a href="{% url 'input_form' %}" class="btn btn--primary">Analyze Another Profile</a>
+    <a href="{% url 'home' %}" class="btn btn--secondary">Back to Home</a>
+</div>
+{% endblock %}

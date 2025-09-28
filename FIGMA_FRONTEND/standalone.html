@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Spam Detector – Standalone Frontend</title>
+  <style>
+    :root {
+      --primary: #4F46E5; --primary-700: #4338CA; --accent: #14B8A6;
+      --danger: #DC2626; --muted: #F3F4F6; --text: #111827; --subtext:#4B5563;
+      --radius: 10px; --border:#E5E7EB;
+    }
+    body { font-family: Inter, system-ui, Segoe UI, Arial, sans-serif; background:#F9FAFB; color:var(--text); margin:0; }
+    .container { max-width: 960px; margin: 24px auto; padding: 0 16px; }
+    .card { background:#fff; border:1px solid var(--border); border-radius: var(--radius); box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 8px 24px rgba(0,0,0,.06); padding:24px; }
+    h1 { margin:0 0 8px 0; font-size: 28px; }
+    p.sub { color: var(--subtext); margin-top:0; }
+    .grid { display:grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .group { margin-bottom: 12px; }
+    label { font-weight:600; color:var(--subtext); display:block; margin-bottom:6px; }
+    input, select, textarea { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px; font-size:14px; }
+    textarea { min-height: 80px; resize: vertical; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; padding:10px 16px; border-radius:8px; border:1px solid transparent; font-weight:600; cursor:pointer; }
+    .btn-primary { background:var(--primary); color:#fff; }
+    .btn-primary:hover { background:var(--primary-700); }
+    .row { display:flex; gap:12px; flex-wrap: wrap; }
+    .result { margin-top:16px; padding:14px; border-radius:8px; border: 1px solid var(--border); }
+    .genuine { background: rgba(20,184,166,0.06); color: var(--accent); }
+    .spammer { background: rgba(220,38,38,0.06); color: var(--danger); }
+    .muted { color: var(--subtext); }
+    footer { text-align:center; color: var(--subtext); margin: 24px 0; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>Instagram Spam Detector</h1>
+      <p class="sub">Enter profile details; the model considers all attributes to predict Genuine vs Spammer.</p>
+
+      <form id="predict-form">
+        <div class="grid">
+          <div class="group">
+            <label>Has Profile Picture</label>
+            <select name="profile_picture">
+              <option value="true">Yes</option>
+              <option value="false">No</option>
+            </select>
+          </div>
+          <div class="group">
+            <label>Has External URL</label>
+            <select name="has_external_url">
+              <option value="true">Yes</option>
+              <option value="false">No</option>
+            </select>
+          </div>
+          <div class="group">
+            <label>Private Account</label>
+            <select name="private_account">
+              <option value="false">No (Public)</option>
+              <option value="true">Yes (Private)</option>
+            </select>
+          </div>
+          <div class="group">
+            <label>Username</label>
+            <input type="text" name="username" placeholder="sarah_jones" required />
+          </div>
+          <div class="group">
+            <label>Full Name</label>
+            <input type="text" name="full_name" placeholder="Sarah Jones" required />
+          </div>
+          <div class="group" style="grid-column: 1 / -1;">
+            <label>Description (Bio)</label>
+            <textarea name="description" placeholder="Professional photographer based in NYC"></textarea>
+          </div>
+          <div class="group">
+            <label>Number of Posts</label>
+            <input type="number" name="number_of_posts" min="0" value="0" required />
+          </div>
+          <div class="group">
+            <label>Number of Followers</label>
+            <input type="number" name="number_of_followers" min="0" value="0" required />
+          </div>
+          <div class="group">
+            <label>Number of Follows</label>
+            <input type="number" name="number_of_follows" min="0" value="0" required />
+          </div>
+        </div>
+        <div class="row" style="margin-top:12px;">
+          <button class="btn btn-primary" type="submit">Run Prediction</button>
+          <button class="btn" type="button" id="reset-btn">Reset</button>
+        </div>
+      </form>
+
+      <div id="result" class="result" style="display:none;"></div>
+      <pre id="debug" class="muted" style="white-space:pre-wrap; overflow:auto; max-height:240px;"></pre>
+    </div>
+    <footer>Calls backend at <code>http://127.0.0.1:8000/api/predict</code>. Ensure Django server is running.</footer>
+  </div>
+
+  <script>
+    const apiUrl = 'http://127.0.0.1:8000/api/predict';
+
+    function toBool(v){ return String(v).toLowerCase() === 'true'; }
+
+    document.getElementById('predict-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const payload = {
+        profile_picture: toBool(form.profile_picture.value),
+        username: form.username.value.trim(),
+        full_name: form.full_name.value.trim(),
+        description: form.description.value,
+        has_external_url: toBool(form.has_external_url.value),
+        private_account: toBool(form.private_account.value),
+        number_of_posts: Number(form.number_of_posts.value || 0),
+        number_of_followers: Number(form.number_of_followers.value || 0),
+        number_of_follows: Number(form.number_of_follows.value || 0)
+      };
+
+      const resultBox = document.getElementById('result');
+      const debugBox = document.getElementById('debug');
+      resultBox.style.display = 'none';
+      debugBox.textContent = 'Loading...';
+
+      try {
+        const res = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+
+        if(!res.ok){
+          throw new Error(data.error || 'Request failed');
+        }
+
+        const labelClass = data.label === 'Spammer' ? 'spammer' : 'genuine';
+        resultBox.className = `result ${labelClass}`;
+        resultBox.innerHTML = `<strong>Prediction:</strong> ${data.label} `+
+          `<span class=\"muted\">(Genuine ${(data.probabilities.genuine*100).toFixed(1)}% / Spammer ${(data.probabilities.spammer*100).toFixed(1)}%)</span>`;
+        resultBox.style.display = 'block';
+
+        debugBox.textContent = JSON.stringify(data, null, 2);
+      } catch (err){
+        resultBox.className = 'result spammer';
+        resultBox.innerHTML = `<strong>Error:</strong> ${err.message}`;
+        resultBox.style.display = 'block';
+        debugBox.textContent = '';
+      }
+    });
+
+    document.getElementById('reset-btn').addEventListener('click', () => {
+      document.getElementById('predict-form').reset();
+      document.getElementById('result').style.display = 'none';
+      document.getElementById('debug').textContent = '';
+    });
+  </script>
+</body>
+</html>
